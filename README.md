@@ -50,6 +50,8 @@ API_URL=http://localhost:2122
 
 `API_URL` is used by the Next.js rewrite and session proxy to reach the backend. Set it to the backend origin without a trailing slash or path suffix such as `/api`; the rewrite appends the requested API path. The backend listens on port `2122`; the frontend development server defaults to port `3000`.
 
+For a public judge demo, optionally set `NEXT_PUBLIC_DEMO_USERNAME` and `NEXT_PUBLIC_DEMO_PASSWORD` in Vercel to show copyable demo credentials on the login page. These values are public in the built frontend; use a dedicated, rotated demo account without sensitive data.
+
 ## Getting started
 
 1. Create a PostgreSQL database and configure both environment files above.

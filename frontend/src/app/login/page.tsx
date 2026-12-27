@@ -2,12 +2,28 @@
 "use client";
 import Link from "next/link";
 import { LoaderCircle, ShieldAlert } from "lucide-react";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { loginAction } from "./actions";
 import { AuthToast } from "../../components/AuthToast";
 
 export default function LoginPage() {
   const [state, formAction, isPending] = useActionState(loginAction, null);
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [copyMessage, setCopyMessage] = useState<string | null>(null);
+  const demoUsername = process.env.NEXT_PUBLIC_DEMO_USERNAME;
+  const demoPassword = process.env.NEXT_PUBLIC_DEMO_PASSWORD;
+
+  async function copyDemoCredentials() {
+    try {
+      await navigator.clipboard.writeText(
+        `Username: ${demoUsername}\nPassword: ${demoPassword}`,
+      );
+      setCopyMessage("Demo credentials copied.");
+    } catch {
+      setCopyMessage("Clipboard unavailable. You can copy the credentials above.");
+    }
+  }
 
   return (
     <div className="flex min-h-[calc(100vh-8rem)] items-center justify-center px-4 py-12">
@@ -27,6 +43,48 @@ export default function LoginPage() {
           </p>
         </div>
 
+        {demoUsername && demoPassword && (
+          <div className="mb-5 rounded-xl border border-amber-brand/30 bg-amber-brand/10 p-4">
+            <h2 className="text-sm font-semibold text-foreground">
+              Judge demo account
+            </h2>
+            <dl className="mt-2 space-y-1 text-sm text-foreground">
+              <div className="flex gap-2">
+                <dt className="font-medium">Username:</dt>
+                <dd>{demoUsername}</dd>
+              </div>
+              <div className="flex gap-2">
+                <dt className="font-medium">Password:</dt>
+                <dd>{demoPassword}</dd>
+              </div>
+            </dl>
+            <div className="mt-3 flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={() => {
+                  setUsername(demoUsername);
+                  setPassword(demoPassword);
+                }}
+                className="text-sm font-semibold text-amber-brand hover:underline"
+              >
+                Use demo credentials
+              </button>
+              <button
+                type="button"
+                onClick={copyDemoCredentials}
+                className="text-sm font-semibold text-amber-brand hover:underline"
+              >
+                Copy credentials
+              </button>
+            </div>
+            {copyMessage && (
+              <p role="status" className="mt-2 text-xs text-muted">
+                {copyMessage}
+              </p>
+            )}
+          </div>
+        )}
+
         <form action={formAction} className="space-y-4">
           <div>
             <label
@@ -39,6 +97,8 @@ export default function LoginPage() {
               id="username"
               name="username"
               type="text"
+              value={username}
+              onChange={(event) => setUsername(event.target.value)}
               autoComplete="username"
               required
               placeholder="Enter your username"
@@ -57,6 +117,8 @@ export default function LoginPage() {
               id="password"
               name="password"
               type="password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
               autoComplete="current-password"
               required
               placeholder="••••••••"
