@@ -92,7 +92,8 @@ export async function HandleGetRouteStatus(
         if (!snapshot) {
           res.set("Retry-After", "60");
           return res.status(429).json({
-            error: "A route status update is in progress. Please retry shortly.",
+            error:
+              "A route status update is in progress. Please retry shortly.",
           });
         }
 
@@ -105,7 +106,7 @@ export async function HandleGetRouteStatus(
 
           if (!snapshot) {
             const wpRes = await query(
-              `SELECT name, km_marker FROM waypoints WHERE corridor_id = $1 ORDER BY km_marker ASC`,
+              `SELECT id, name, slug, km_marker FROM waypoints WHERE corridor_id = $1 ORDER BY km_marker ASC`,
               [corridor.id],
             );
 
@@ -116,13 +117,19 @@ export async function HandleGetRouteStatus(
             }
 
             const waypoints = wpRes.rows.map((w) => ({
+              id: Number(w.id),
               name: w.name as string,
+              slug: w.slug as string,
               km_marker: Number(w.km_marker),
             }));
 
             const report = await fetchCorridorStatusFromAI(
               corridor.name,
-              waypoints,
+              waypoints.map(({ name, slug, km_marker }) => ({
+                name,
+                slug,
+                km_marker,
+              })),
             );
             console.log("got AI response: ", report);
 
@@ -155,11 +162,27 @@ export async function HandleGetRouteStatus(
             snapshot = insertSnapRes.rows[0];
 
             for (const alert of report.alerts) {
+              const locationName = alert.location_name?.trim() || null;
+              const normalizedLocationName = locationName?.toLowerCase();
+              const matchedWaypoint = waypoints.find((waypoint) => {
+                return (
+                  normalizedLocationName ===
+                    waypoint.name.trim().toLowerCase() ||
+                  normalizedLocationName === waypoint.slug.trim().toLowerCase()
+                );
+              });
+              const waypoint =
+                matchedWaypoint &&
+                matchedWaypoint.km_marker >= alert.start_km &&
+                matchedWaypoint.km_marker <= alert.end_km
+                  ? matchedWaypoint
+                  : undefined;
+
               await query(
                 `
           INSERT INTO route_alerts
-            (snapshot_id, corridor_id, start_km, end_km, severity, title, description, source_name, source_url, reported_at,confidence_score)
-          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10,$11)
+            (snapshot_id, corridor_id, start_km, end_km, severity, title, description, source_name, source_url, reported_at, location_name, waypoint_id, confidence_score)
+          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
           `,
                 [
                   snapshot.id,
@@ -172,6 +195,8 @@ export async function HandleGetRouteStatus(
                   alert.source_name,
                   alert.source_url,
                   alert.reported_at,
+                  locationName,
+                  waypoint?.id ?? null,
                   alert.confidence_score,
                 ],
               );
@@ -186,12 +211,16 @@ export async function HandleGetRouteStatus(
     // 4. Slice only the alerts overlapping the user's selected route
     const alertsRes = await query(
       `
-      SELECT id, start_km, end_km, severity, title, description, source_name, source_url, reported_at, confidence_score
-      FROM route_alerts
-      WHERE snapshot_id = $1
-        AND start_km <= $3
-        AND end_km   >= $2
-      ORDER BY start_km ASC
+      SELECT
+        a.id, a.start_km, a.end_km, a.severity, a.title, a.description,
+        a.source_name, a.source_url, a.reported_at, a.created_at,
+        a.location_name, a.waypoint_id, w.lat, w.lng, a.confidence_score
+      FROM route_alerts a
+      LEFT JOIN waypoints w ON a.waypoint_id = w.id
+      WHERE a.snapshot_id = $1
+        AND a.start_km <= $3
+        AND a.end_km   >= $2
+      ORDER BY a.start_km ASC
       `,
       [snapshot.id, startKm, endKm],
     );

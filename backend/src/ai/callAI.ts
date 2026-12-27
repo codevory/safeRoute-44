@@ -18,6 +18,7 @@ const ai = new GoogleGenAI({
 
 interface WaypointRef {
   name: string;
+  slug: string;
   km_marker: number;
 }
 
@@ -27,13 +28,13 @@ export async function fetchCorridorStatusFromAI(
   nowIso: string = new Date().toISOString(),
 ): Promise<ScoredCorridorAlert> {
   const waypointMap = waypoints
-    .map((w) => `- ${w.name}: ${w.km_marker} km`)
+    .map((w) => `- ${w.name} (slug: ${w.slug}): ${w.km_marker} km`)
     .join("\n");
 
   const userPrompt = `
   Current time (UTC): ${nowIso}
   Corridor: ${corridorName}
-  Waypoint km_marker reference (use these exact values for start_km and end_km): ${waypointMap}
+  Waypoint name, slug, and km_marker reference (use these exact values for start_km and end_km): ${waypointMap}
 
 Task: Search for the latest official traffic advisory, road conditions, hazards, and weather affecting this corridor today.`.trim();
 

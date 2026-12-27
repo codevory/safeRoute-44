@@ -45,10 +45,18 @@ export const CorridorReportSchema = z.object({
         .describe("Concise actionable detail for drivers."),
       source_name: z.string().nullable(),
       source_url: z.string().nullable(),
-      reported_at: z
+      reported_at: z.iso
+        .datetime({ offset: true })
+        .nullable()
+        .describe(
+          "ISO-8601 date-time explicitly reported by the source for this incident or advisory; null if the source gives only a date or no timestamp.",
+        ),
+      location_name: z
         .string()
         .nullable()
-        .describe("ISO-8601 timestamp if explicitly stated, otherwise null."),
+        .describe(
+          "Exact incident place name stated by a source; null if the source does not identify a location.",
+        ),
     }),
   ),
 });

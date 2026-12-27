@@ -46,9 +46,17 @@ CREATE TABLE IF NOT EXISTS route_alerts (
     source_name       TEXT,
     source_url        TEXT,
     reported_at       TIMESTAMPTZ,
+    created_at        TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    location_name     TEXT,
+    waypoint_id       INT REFERENCES waypoints(id),
     confidence_score  SMALLINT CHECK (confidence_score BETWEEN 0 AND 100),
     CHECK (start_km <= end_km)
 );
+
+ALTER TABLE route_alerts
+    ADD COLUMN IF NOT EXISTS created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    ADD COLUMN IF NOT EXISTS location_name TEXT,
+    ADD COLUMN IF NOT EXISTS waypoint_id INT REFERENCES waypoints(id);
 
 -- Indexes
 CREATE INDEX IF NOT EXISTS idx_snapshots_corridor_latest
