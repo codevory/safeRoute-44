@@ -26,11 +26,11 @@ export interface RouteStatusResponse {
   cache_hit: boolean;
   overall_status: StatusVariant;
   summary: string;
-  advisory: {
+  advisory?: {
     weather_summary?: string;
     advisory_note?: string;
     helplines?: string[];
-  };
+  } | null;
   confidence_score: number | null;
   fetched_at: string;
   snapshot_saved_at: string;

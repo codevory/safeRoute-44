@@ -81,7 +81,7 @@ export function DashboardRouteStatus() {
             Weather
           </div>
           <p className="mt-2 text-base font-semibold text-foreground">
-            {data?.advisory.weather_summary ?? (loading ? "Loading…" : "Not reported")}
+            {data?.advisory?.weather_summary ?? (loading ? "Loading…" : "Not reported")}
           </p>
         </div>
       </div>
@@ -98,13 +98,13 @@ export function DashboardRouteStatus() {
             <p className="text-sm leading-relaxed text-foreground">
               {data.summary}
             </p>
-            {data.advisory.advisory_note && (
+            {data.advisory?.advisory_note && (
               <p className="mt-3 flex items-start gap-2 text-sm text-muted">
                 <AlertTriangle
                   className="mt-0.5 h-4 w-4 shrink-0 text-amber-brand"
                   aria-hidden="true"
                 />
-                {data.advisory.advisory_note}
+                {data.advisory?.advisory_note}
               </p>
             )}
             <ReportTimestamp

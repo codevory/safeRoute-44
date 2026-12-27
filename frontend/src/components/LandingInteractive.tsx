@@ -149,7 +149,7 @@ export function LiveCorridorPreview() {
             <p className="text-sm leading-relaxed text-muted">{data.summary}</p>
             <div className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-muted">
               <span>
-                Weather: {data.advisory.weather_summary || "Not reported"}
+                Weather: {data.advisory?.weather_summary || "Not reported"}
               </span>
               <span>
                 {data.alerts.length}{" "}
@@ -180,10 +180,10 @@ export function LiveCorridorPreview() {
         )}
       </div>
 
-      {data?.advisory.advisory_note && (
+      {data?.advisory?.advisory_note && (
         <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-amber-brand/30 bg-amber-brand/10 p-3 text-xs text-foreground">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-brand" />
-          <p>{data.advisory.advisory_note}</p>
+          <p>{data.advisory?.advisory_note}</p>
         </div>
       )}
     </div>
@@ -273,7 +273,7 @@ export function SectorExplorer() {
               Weather & Visibility
             </div>
             <p className="text-sm font-medium text-foreground">
-              {data?.advisory.weather_summary ?? "No current weather report"}
+              {data?.advisory?.weather_summary ?? "No current weather report"}
             </p>
             <p className="mt-1 text-xs text-muted">
               Live corridor weather report for this route.
@@ -290,7 +290,7 @@ export function SectorExplorer() {
               className="text-sm font-medium text-foreground"
             />
             <p className="mt-1 text-xs text-muted">
-              {data?.advisory.advisory_note ||
+              {data?.advisory?.advisory_note ||
                 "Verify with the official TCU before departure."}
             </p>
           </div>
