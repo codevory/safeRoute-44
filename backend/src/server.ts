@@ -35,7 +35,7 @@ app.use("/hello", async (req, res) => {
 });
 app.use("/auth", authRoute);
 app.use("/routes", navigationRoute);
-app.use("/", async (req, res) => {
+app.get("/", async (_req, res) => {
   console.log("req received for / route \n");
   return res.json({ message: "Welcome to rag application", status: 200 });
 });

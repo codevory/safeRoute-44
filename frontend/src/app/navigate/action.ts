@@ -38,6 +38,96 @@ export interface RouteStatusResponse {
   alerts: RouteAlertItem[];
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function isStatusVariant(value: unknown): value is StatusVariant {
+  return (
+    value === "OPEN" ||
+    value === "SLOW" ||
+    value === "ONE_WAY" ||
+    value === "CLOSED" ||
+    value === "UNKNOWN"
+  );
+}
+
+function isNullableString(value: unknown): boolean {
+  return value === null || typeof value === "string";
+}
+
+function isNullableNumber(value: unknown): boolean {
+  return value === null || typeof value === "number";
+}
+
+function isRouteAlertItem(value: unknown): value is RouteAlertItem {
+  if (!isRecord(value)) {
+    return false;
+  }
+
+  return (
+    (typeof value.id === "string" || typeof value.id === "number") &&
+    typeof value.start_km === "number" &&
+    typeof value.end_km === "number" &&
+    (value.severity === "INFO" ||
+      value.severity === "CAUTION" ||
+      value.severity === "WARNING" ||
+      value.severity === "CRITICAL") &&
+    typeof value.title === "string" &&
+    typeof value.description === "string" &&
+    isNullableString(value.source_name) &&
+    isNullableString(value.source_url) &&
+    isNullableString(value.reported_at) &&
+    typeof value.created_at === "string" &&
+    isNullableString(value.location_name) &&
+    isNullableNumber(value.waypoint_id) &&
+    isNullableNumber(value.lat) &&
+    isNullableNumber(value.lng) &&
+    isNullableNumber(value.confidence_score)
+  );
+}
+
+function isValidAdvisory(value: unknown): boolean {
+  if (value === undefined || value === null) {
+    return true;
+  }
+  if (!isRecord(value)) {
+    return false;
+  }
+
+  return (
+    (value.weather_summary === undefined ||
+      typeof value.weather_summary === "string") &&
+    (value.advisory_note === undefined ||
+      typeof value.advisory_note === "string") &&
+    (value.helplines === undefined ||
+      (Array.isArray(value.helplines) &&
+        value.helplines.every((helpline) => typeof helpline === "string")))
+  );
+}
+
+function isRouteStatusResponse(value: unknown): value is RouteStatusResponse {
+  if (!isRecord(value)) {
+    return false;
+  }
+
+  return (
+    typeof value.corridor === "string" &&
+    typeof value.from === "string" &&
+    typeof value.to === "string" &&
+    typeof value.cache_hit === "boolean" &&
+    isStatusVariant(value.overall_status) &&
+    typeof value.summary === "string" &&
+    isValidAdvisory(value.advisory) &&
+    isNullableNumber(value.confidence_score) &&
+    typeof value.fetched_at === "string" &&
+    typeof value.snapshot_saved_at === "string" &&
+    typeof value.expires_at === "string" &&
+    Array.isArray(value.alerts) &&
+    value.alerts.every(isRouteAlertItem)
+  );
+}
+
 export function toStopSlug(name: string): string {
   return name.trim().toLowerCase().replace(/\s+/g, "-");
 }
@@ -75,7 +165,15 @@ export async function fetchRouteStatus(
       };
     }
 
-    const data: RouteStatusResponse = await res.json();
+    const payload: unknown = await res.json();
+    if (!isRouteStatusResponse(payload)) {
+      return {
+        error:
+          "The route-status API returned an unexpected response. Check the API_URL configuration.",
+      };
+    }
+
+    const data = payload;
     data.snapshot_saved_at ??= data.fetched_at;
     return { data };
   } catch (err) {

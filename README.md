@@ -48,7 +48,7 @@ Create `frontend/.env.local`:
 API_URL=http://localhost:2122
 ```
 
-`API_URL` is used by the Next.js rewrite and session proxy to reach the backend. The backend listens on port `2122`; the frontend development server defaults to port `3000`.
+`API_URL` is used by the Next.js rewrite and session proxy to reach the backend. Set it to the backend origin without a trailing slash or path suffix such as `/api`; the rewrite appends the requested API path. The backend listens on port `2122`; the frontend development server defaults to port `3000`.
 
 ## Getting started
 
