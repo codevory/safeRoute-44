@@ -212,7 +212,9 @@ export async function HandleGetRouteStatus(
     const alertsRes = await query(
       `
       SELECT
-        a.id, a.start_km, a.end_km, a.severity, a.title, a.description,
+        a.id, a.start_km::double precision AS start_km,
+        a.end_km::double precision AS end_km,
+        a.severity, a.title, a.description,
         a.source_name, a.source_url, a.reported_at, a.created_at,
         a.location_name, a.waypoint_id, w.lat, w.lng, a.confidence_score
       FROM route_alerts a
