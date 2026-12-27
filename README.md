@@ -80,6 +80,16 @@ API_URL=http://localhost:2122
 
    Open [http://localhost:3000](http://localhost:3000).
 
+## Deploying the backend to Render
+
+Configure the Render service with these settings:
+
+- **Root Directory:** `backend`
+- **Build Command:** `npm ci --include=dev && npm run build && npm prune --omit=dev`
+- **Start Command:** `node dist/main.js`
+
+The build command installs dependencies from the lockfile, including TypeScript and its type packages, before compiling, then removes development-only packages. Configure the backend environment variables in Render; the start command runs the compiled server without requiring a local `.env` file.
+
 ## Pages
 
 - `/` — corridor overview and sector breakdown
