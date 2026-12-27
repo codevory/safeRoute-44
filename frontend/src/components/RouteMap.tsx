@@ -5,6 +5,7 @@ import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import "leaflet-defaulticon-compatibility/dist/leaflet-defaulticon-compatibility.css";
 import "leaflet-defaulticon-compatibility";
+import type { RouteAlertItem } from "../app/navigate/action";
 
 export type Waypoint = {
   name: string;
@@ -14,9 +15,36 @@ export type Waypoint = {
 
 type RouteMapProps = {
   waypoints: Waypoint[];
+  incidents?: RouteAlertItem[];
 };
 
-export default function RouteMap({ waypoints }: RouteMapProps) {
+function createIncidentPopup(incident: RouteAlertItem): HTMLElement {
+  const container = document.createElement("div");
+  const title = document.createElement("strong");
+  title.textContent = incident.title;
+  container.appendChild(title);
+
+  const location = document.createElement("p");
+  location.textContent =
+    incident.location_name ||
+    (incident.start_km === incident.end_km
+      ? `KM ${incident.start_km}`
+      : `KM ${incident.start_km}–${incident.end_km}`);
+  container.appendChild(location);
+
+  const reportedAt = document.createElement("p");
+  reportedAt.textContent = incident.reported_at
+    ? `Reported: ${new Date(incident.reported_at).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })} IST`
+    : "Source report time unavailable";
+  container.appendChild(reportedAt);
+
+  return container;
+}
+
+export default function RouteMap({
+  waypoints,
+  incidents = [],
+}: RouteMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
   const layerGroupRef = useRef<L.LayerGroup | null>(null);
@@ -26,8 +54,7 @@ export default function RouteMap({ waypoints }: RouteMapProps) {
     const el = containerRef.current;
     if (!el || mapRef.current) return;
 
-    const initial = waypoints[0] ?? { lat: 33.2469, lng: 75.2424 };
-    const map = L.map(el).setView([initial.lat, initial.lng], 9);
+    const map = L.map(el).setView([33.2469, 75.2424], 9);
 
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
       attribution:
@@ -67,6 +94,27 @@ export default function RouteMap({ waypoints }: RouteMapProps) {
         fillOpacity: 1,
       })
         .bindPopup(`<strong>${point.name}</strong><br/>${role}`)
+        .addTo(activeLayerGroup);
+    });
+
+    incidents.forEach((incident) => {
+      if (
+        incident.lat === null ||
+        incident.lng === null ||
+        !Number.isFinite(incident.lat) ||
+        !Number.isFinite(incident.lng)
+      ) {
+        return;
+      }
+
+      L.circleMarker([incident.lat, incident.lng], {
+        radius: 9,
+        color: "#fff",
+        weight: 2,
+        fillColor: "#ef4444",
+        fillOpacity: 1,
+      })
+        .bindPopup(createIncidentPopup(incident))
         .addTo(activeLayerGroup);
     });
 
@@ -123,7 +171,7 @@ export default function RouteMap({ waypoints }: RouteMapProps) {
     drawRoute(activeMap, activeLayerGroup);
 
     return () => controller.abort();
-  }, [waypoints]);
+  }, [waypoints, incidents]);
 
   return (
     <div className="h-[420px] w-full overflow-hidden rounded-2xl border border-border">

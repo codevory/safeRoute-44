@@ -1,4 +1,6 @@
 import { ReportTimestamp } from "./ReportTimestamp";
+import { IncidentMetadata } from "./IncidentMetadata";
+import type { RouteAlertItem } from "../app/navigate/action";
 
 export type StatusVariant = "OPEN" | "SLOW" | "ONE_WAY" | "CLOSED" | "UNKNOWN";
 
@@ -7,7 +9,7 @@ export interface MapAlertsProps {
   status?: StatusVariant;
   statusNote?: string;
   weather?: string;
-  alerts?: string[];
+  alerts?: RouteAlertItem[];
   advisory?: string;
   summary?: string;
   confidenceScore?: number;
@@ -151,13 +153,23 @@ export function MapAlerts({
           </span>
           {alerts.length > 0 ? (
             <ul className="space-y-1">
-              {alerts.map((alert, idx) => (
+              {alerts.map((alert) => (
                 <li
-                  key={idx}
+                  key={alert.id}
                   className="flex gap-1.5 text-sm leading-snug text-gray-100"
                 >
                   <span className="shrink-0 text-red-400">•</span>
-                  <span>{alert}</span>
+                  <div>
+                    <p className="font-medium">{alert.title}</p>
+                    <p className="text-gray-300">{alert.description}</p>
+                    <IncidentMetadata
+                      locationName={alert.location_name}
+                      startKm={alert.start_km}
+                      endKm={alert.end_km}
+                      reportedAt={alert.reported_at}
+                      createdAt={alert.created_at}
+                    />
+                  </div>
                 </li>
               ))}
             </ul>

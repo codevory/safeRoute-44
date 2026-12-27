@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { useRouteStatus } from "./RouteStatusProvider";
 import { ReportTimestamp } from "./ReportTimestamp";
+import { IncidentMetadata } from "./IncidentMetadata";
 import type { StatusVariant } from "../app/navigate/action";
 
 const STATUS_LABELS: Record<StatusVariant, string> = {
@@ -133,10 +134,18 @@ export function DashboardRouteStatus() {
                   <p className="mt-1 text-sm text-muted">
                     {alert.description}
                   </p>
-                  <p className="mt-2 text-xs text-muted">
-                    KM {alert.start_km}–{alert.end_km}
-                    {alert.source_name ? ` · ${alert.source_name}` : ""}
-                  </p>
+                  {alert.source_name && (
+                    <p className="mt-2 text-xs text-muted">
+                      {alert.source_name}
+                    </p>
+                  )}
+                  <IncidentMetadata
+                    locationName={alert.location_name}
+                    startKm={alert.start_km}
+                    endKm={alert.end_km}
+                    reportedAt={alert.reported_at}
+                    createdAt={alert.created_at}
+                  />
                 </article>
               ))
             ) : (

@@ -74,6 +74,18 @@ export function RouteExplorer() {
       : NH44_STOPS.slice(endIdx, startIdx + 1).reverse();
   }, [selected]);
 
+  const incidentMarkers = useMemo(
+    () =>
+      statusData?.alerts.filter(
+        (alert) =>
+          alert.lat !== null &&
+          alert.lng !== null &&
+          Number.isFinite(alert.lat) &&
+          Number.isFinite(alert.lng),
+      ) ?? [],
+    [statusData?.alerts],
+  );
+
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[360px_minmax(0,1fr)] lg:items-start">
@@ -111,9 +123,7 @@ export function RouteExplorer() {
               summary={statusData?.summary}
               confidenceScore={statusData?.confidence_score ?? undefined}
               alerts={
-                statusData?.alerts?.map(
-                  (a) => `${a.title}: ${a.description}`,
-                ) ?? []
+                statusData?.alerts ?? []
               }
               snapshotSavedAt={statusData?.snapshot_saved_at}
             />
@@ -140,7 +150,10 @@ export function RouteExplorer() {
             </div>
 
             <div className="h-[360px] w-full sm:h-[420px] lg:h-[480px]">
-              <MapWrapper waypoints={activeWaypoints} />
+              <MapWrapper
+                waypoints={activeWaypoints}
+                incidents={incidentMarkers}
+              />
             </div>
           </section>
         </main>

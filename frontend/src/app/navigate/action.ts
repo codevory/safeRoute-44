@@ -11,6 +11,11 @@ export interface RouteAlertItem {
   source_name: string | null;
   source_url: string | null;
   reported_at: string | null;
+  created_at: string;
+  location_name: string | null;
+  waypoint_id: number | null;
+  lat: number | null;
+  lng: number | null;
   confidence_score: number | null;
 }
 

@@ -17,6 +17,7 @@ import {
 import { siteConfig } from "../config/site";
 import { useRouteStatus } from "./RouteStatusProvider";
 import { ReportTimestamp } from "./ReportTimestamp";
+import { IncidentMetadata } from "./IncidentMetadata";
 import type { StatusVariant } from "../app/navigate/action";
 
 type Sector = {
@@ -155,6 +156,22 @@ export function LiveCorridorPreview() {
                 {data.alerts.length === 1 ? "active alert" : "active alerts"}
               </span>
             </div>
+            {data.alerts.slice(0, 2).map((alert) => (
+              <div
+                key={alert.id}
+                className="rounded-lg border border-border bg-background/60 p-3 text-sm text-foreground"
+              >
+                <p className="font-medium">{alert.title}</p>
+                <p className="mt-1 text-xs text-muted">{alert.description}</p>
+                <IncidentMetadata
+                  locationName={alert.location_name}
+                  startKm={alert.start_km}
+                  endKm={alert.end_km}
+                  reportedAt={alert.reported_at}
+                  createdAt={alert.created_at}
+                />
+              </div>
+            ))}
             <ReportTimestamp
               timestamp={data.snapshot_saved_at}
               className="mt-2 text-xs text-muted"
@@ -291,6 +308,13 @@ export function SectorExplorer() {
                     {alert.severity}: {alert.title}
                   </span>
                   <p className="mt-0.5 text-muted">{alert.description}</p>
+                  <IncidentMetadata
+                    locationName={alert.location_name}
+                    startKm={alert.start_km}
+                    endKm={alert.end_km}
+                    reportedAt={alert.reported_at}
+                    createdAt={alert.created_at}
+                  />
                 </li>
               ))}
             </ul>

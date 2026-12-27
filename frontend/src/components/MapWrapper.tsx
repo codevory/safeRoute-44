@@ -3,6 +3,7 @@
 
 import dynamic from "next/dynamic";
 import type { Waypoint } from "./RouteMap";
+import type { RouteAlertItem } from "../app/navigate/action";
 
 const RouteMap = dynamic(() => import("./RouteMap"), {
   ssr: false,
@@ -13,6 +14,12 @@ const RouteMap = dynamic(() => import("./RouteMap"), {
   ),
 });
 
-export function MapWrapper({ waypoints }: { waypoints: Waypoint[] }) {
-  return <RouteMap waypoints={waypoints} />;
+export function MapWrapper({
+  waypoints,
+  incidents = [],
+}: {
+  waypoints: Waypoint[];
+  incidents?: RouteAlertItem[];
+}) {
+  return <RouteMap waypoints={waypoints} incidents={incidents} />;
 }
