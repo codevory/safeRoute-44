@@ -1,23 +1,57 @@
 # SafeRoute 44
 
-SafeRoute 44 brings NH-44 Jammu–Srinagar corridor status, route alerts, weather advisories, and official helplines into one place. Users can explore route segments on a map, view live corridor reports, and create an account to access protected features.
+**A highway-safety awareness dashboard for the NH-44 Jammu–Srinagar corridor.**
 
-Route reports are generated with Google Vertex AI and Search grounding, then stored in PostgreSQL. The backend reuses recent reports and enforces a 20-minute corridor-wide AI refresh cooldown.
+SafeRoute 44 brings corridor status, weather context, incident alerts, route
+segments, a map, and Traffic Control Unit (TCU) helplines together in one place.
+The goal is to help travelers review available road information before setting
+out, without having to piece it together from scattered feeds.
 
-## Features
+> **Safety note:** SafeRoute 44 is an informational project, not an official
+> traffic authority or emergency service. Reports may be delayed or incomplete.
+> Always confirm current conditions with official TCU channels before traveling;
+> call local emergency services when needed.
 
-- Live NH-44 status, advisories, weather summary, and alerts
-- Route explorer with waypoint selection and an interactive map
-- Report timestamps based on when the backend saved the report
-- Account registration, sign-in, protected profile and dashboard, and session refresh
-- PostgreSQL-backed report snapshots and alert history
-- AI refresh cooldown and database locking to avoid duplicate calls
+[Open the live application](https://safe-route-44.vercel.app/)
+
+## Screenshots
+
+<details>
+<summary>View the home page, dashboard, and route explorer</summary>
+<br />
+<p align="center">
+  <a href="docs/screenshots/home.png"><img src="docs/screenshots/home.png" alt="SafeRoute 44 home page with corridor status and sector information" width="30%" /></a>
+  <a href="docs/screenshots/dashboard.png"><img src="docs/screenshots/dashboard.png" alt="SafeRoute 44 dashboard with alerts and TCU helplines" width="30%" /></a>
+  <a href="docs/screenshots/navigate.png"><img src="docs/screenshots/navigate.png" alt="SafeRoute 44 route explorer with route alerts and map" width="30%" /></a>
+</p>
+</details>
+
+## What it does
+
+- Shows an NH-44 corridor report with road status, weather, advisories, and
+  reported hazards.
+- Lets signed-in travelers choose two corridor stops and inspect alerts on the
+  selected route, alongside a map.
+- Breaks the highway into sectors for focused condition summaries.
+- Provides TCU contact numbers with tap-to-call and copy actions.
+- Offers registration, sign-in, a protected dashboard and profile, and rotating
+  refresh-token sessions.
+
+The backend asks Gemini through Google Vertex AI to search for current
+corridor-related information. It validates the structured report, scores source
+confidence, and saves snapshots and alerts in PostgreSQL. Recent reports are
+reused; AI refreshes have a 20-minute corridor-wide cooldown, with a database
+lock to avoid duplicate concurrent fetches.
+
+The home-page “Get Alerts” form currently displays a local confirmation only;
+it does not subscribe contacts to outbound notifications.
 
 ## Project structure
 
 ```text
-backend/    Express API, PostgreSQL access, authentication, and AI reports
-frontend/   Next.js web application
+backend/             Express API, PostgreSQL access, authentication, and AI reports
+frontend/            Next.js web application
+docs/screenshots/    README product screenshots
 ```
 
 ## Requirements
